@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 from collections import Counter
 import re
@@ -6,6 +6,8 @@ import yaml
 
 def parse_author(line):
     line = line.replace("* ", "").strip()
+    if not line:
+        return None, None
     if line[0] == "[" and line[-1] == ")":
         name, homepage = line[1:-1].split("](")
     else:
@@ -40,7 +42,7 @@ def get_records():
                     rec["description"] = desc
                 buff = []
             elif line.startswith("### Tag"):
-                rec["authors"] = [parse_author(line) for line in buff]
+                rec["authors"] = [a for a in (parse_author(line) for line in buff) if a[0]]
                 buff = []
             elif line.startswith("### Reference"):
                 assert len(buff) <= 1
@@ -83,7 +85,7 @@ def get_id(name, website):
         return "lmfdb"
     name = name.lower()
     trim = re.sub("<=", "le", name)
-    trim = re.sub(".org", " ", trim)
+    trim = re.sub(r"\.org", " ", trim)
     trim = re.sub("π", "pi", trim)
     trim = re.sub(" - ", " ", trim)
     trim = re.sub("[^a-z0-9- ]", "", trim)
